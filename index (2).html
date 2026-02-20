@@ -1,0 +1,1138 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PAGA Dashboard Pro — Diagnóstico Digital</title>
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Barlow+Condensed:wght@300;400;600;700;900&family=Barlow:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0d14;
+    --bg2: #0f1320;
+    --bg3: #141927;
+    --panel: #111621;
+    --border: #1e2a3a;
+    --accent: #00c8ff;
+    --accent2: #0af0a0;
+    --warn: #ffb800;
+    --danger: #ff3d5a;
+    --text: #c8d8e8;
+    --text-dim: #5a7080;
+    --text-bright: #e8f4ff;
+    --grid: rgba(0,200,255,0.04);
+    --mono: 'Share Tech Mono', monospace;
+    --display: 'Barlow Condensed', sans-serif;
+    --body: 'Barlow', sans-serif;
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--body);
+    min-height: 100vh;
+    overflow-x: hidden;
+    background-image:
+      linear-gradient(rgba(0,200,255,0.025) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,200,255,0.025) 1px, transparent 1px);
+    background-size: 40px 40px;
+  }
+
+  /* HEADER */
+  .header {
+    background: linear-gradient(90deg, #080c14 0%, #0f1826 50%, #080c14 100%);
+    border-bottom: 1px solid var(--accent);
+    padding: 0 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 72px;
+    position: sticky; top:0; z-index:100;
+    box-shadow: 0 0 40px rgba(0,200,255,0.12);
+  }
+  .header-left { display:flex; align-items:center; gap:20px; }
+  .logo-box {
+    width:44px; height:44px;
+    border: 1.5px solid var(--accent);
+    display:flex; align-items:center; justify-content:center;
+    font-size:22px;
+    box-shadow: 0 0 16px rgba(0,200,255,0.3), inset 0 0 16px rgba(0,200,255,0.05);
+    animation: pulse-border 3s ease-in-out infinite;
+  }
+  @keyframes pulse-border {
+    0%,100%{ box-shadow: 0 0 16px rgba(0,200,255,0.3), inset 0 0 16px rgba(0,200,255,0.05); }
+    50%{ box-shadow: 0 0 28px rgba(0,200,255,0.55), inset 0 0 20px rgba(0,200,255,0.1); }
+  }
+  .header-title {
+    font-family: var(--display);
+    font-size: 22px; font-weight:700; letter-spacing:3px;
+    color: var(--text-bright);
+    text-transform:uppercase;
+  }
+  .header-sub {
+    font-family: var(--mono);
+    font-size: 10px; color: var(--accent); letter-spacing:2px;
+    margin-top:2px;
+  }
+  .header-status {
+    display:flex; align-items:center; gap:24px;
+  }
+  .status-badge {
+    display:flex; align-items:center; gap:8px;
+    font-family: var(--mono); font-size:11px; color: var(--text-dim);
+    letter-spacing:1px;
+  }
+  .dot {
+    width:8px; height:8px; border-radius:50%;
+    background: var(--accent2);
+    box-shadow: 0 0 8px var(--accent2);
+    animation: blink 2s ease-in-out infinite;
+  }
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.3} }
+  .clock { font-family: var(--mono); font-size:13px; color:var(--accent); letter-spacing:2px; }
+
+  /* LAYOUT */
+  .main { display:flex; gap:0; min-height: calc(100vh - 72px); }
+
+  /* SIDEBAR */
+  .sidebar {
+    width:300px; flex-shrink:0;
+    background: var(--panel);
+    border-right: 1px solid var(--border);
+    padding: 24px 20px;
+    display:flex; flex-direction:column; gap:24px;
+    overflow-y:auto;
+  }
+  .section-title {
+    font-family: var(--display);
+    font-size:11px; font-weight:700; letter-spacing:3px;
+    color: var(--accent); text-transform:uppercase;
+    padding-bottom:10px;
+    border-bottom: 1px solid var(--border);
+    display:flex; align-items:center; gap:8px;
+  }
+  .section-title::before {
+    content:''; width:3px; height:14px;
+    background: var(--accent);
+    box-shadow: 0 0 8px var(--accent);
+  }
+
+  /* RADIO */
+  .radio-group { display:flex; flex-direction:column; gap:8px; }
+  .radio-option {
+    display:flex; align-items:center; gap:10px;
+    padding:10px 14px;
+    border: 1px solid var(--border);
+    cursor:pointer;
+    font-family: var(--display); font-size:14px; font-weight:600; letter-spacing:1px;
+    color: var(--text-dim);
+    transition: all 0.2s;
+    position:relative; overflow:hidden;
+  }
+  .radio-option:hover { border-color: var(--accent); color:var(--text); }
+  .radio-option.active {
+    border-color: var(--accent);
+    background: rgba(0,200,255,0.06);
+    color: var(--accent);
+    box-shadow: inset 3px 0 0 var(--accent);
+  }
+  .radio-option input { display:none; }
+  .radio-mark {
+    width:12px; height:12px; border: 1.5px solid currentColor;
+    border-radius:50%; flex-shrink:0;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .radio-option.active .radio-mark::after {
+    content:''; width:5px; height:5px; border-radius:50%;
+    background: var(--accent);
+    box-shadow: 0 0 6px var(--accent);
+  }
+
+  /* INPUT FIELDS */
+  .field { display:flex; flex-direction:column; gap:6px; }
+  .field label {
+    font-family: var(--mono); font-size:10px; letter-spacing:2px;
+    color: var(--text-dim); text-transform:uppercase;
+  }
+  .field-unit { display:flex; gap:0; }
+  .field input {
+    flex:1; background: rgba(0,0,0,0.3);
+    border: 1px solid var(--border);
+    border-right:none;
+    color: var(--text-bright);
+    font-family: var(--mono); font-size:15px;
+    padding: 9px 12px;
+    outline:none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  .field input:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 12px rgba(0,200,255,0.15);
+    background: rgba(0,200,255,0.03);
+  }
+  .unit-tag {
+    background: rgba(0,200,255,0.08);
+    border: 1px solid var(--border);
+    border-left: 1px solid var(--accent);
+    padding: 9px 10px;
+    font-family: var(--mono); font-size:11px;
+    color: var(--accent); letter-spacing:1px;
+    display:flex; align-items:center;
+    white-space:nowrap;
+  }
+
+  .fields-grid { display:flex; flex-direction:column; gap:14px; }
+
+  /* CONTENT */
+  .content { flex:1; padding:24px; display:flex; flex-direction:column; gap:20px; overflow-y:auto; }
+
+  /* KPI CARDS */
+  .kpi-row { display:grid; grid-template-columns:repeat(4,1fr); gap:16px; }
+  .kpi-card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    padding:20px;
+    position:relative; overflow:hidden;
+    transition: border-color 0.3s, box-shadow 0.3s;
+  }
+  .kpi-card::before {
+    content:''; position:absolute; top:0; left:0; right:0;
+    height:2px;
+    background: linear-gradient(90deg, transparent, var(--accent), transparent);
+  }
+  .kpi-card.warn-card::before { background: linear-gradient(90deg,transparent,var(--warn),transparent); }
+  .kpi-card.danger-card::before { background: linear-gradient(90deg,transparent,var(--danger),transparent); }
+  .kpi-card.ok-card::before { background: linear-gradient(90deg,transparent,var(--accent2),transparent); }
+  .kpi-card:hover { border-color: rgba(0,200,255,0.3); box-shadow: 0 0 24px rgba(0,200,255,0.08); }
+  .kpi-tag {
+    font-family: var(--mono); font-size:9px; letter-spacing:2px;
+    color: var(--text-dim); text-transform:uppercase; margin-bottom:10px;
+  }
+  .kpi-value {
+    font-family: var(--display); font-size:38px; font-weight:900;
+    line-height:1; color: var(--text-bright); letter-spacing:-1px;
+    margin-bottom:4px;
+  }
+  .kpi-value .unit { font-size:16px; font-weight:300; color:var(--text-dim); margin-left:4px; }
+  .kpi-label { font-size:12px; color:var(--text-dim); }
+  .kpi-badge {
+    display:inline-flex; align-items:center; gap:5px;
+    font-family:var(--mono); font-size:9px; letter-spacing:1px;
+    padding:3px 8px; margin-top:8px;
+    border: 1px solid;
+  }
+  .badge-ok { color:var(--accent2); border-color:var(--accent2); background:rgba(10,240,160,0.06); }
+  .badge-warn { color:var(--warn); border-color:var(--warn); background:rgba(255,184,0,0.06); }
+  .badge-danger { color:var(--danger); border-color:var(--danger); background:rgba(255,61,90,0.06); }
+
+  /* GAUGE */
+  .gauge-wrap { position:relative; width:80px; height:80px; float:right; margin-top:-60px; }
+  .gauge-wrap svg { transform: rotate(-90deg); }
+  .gauge-text {
+    position:absolute; top:50%; left:50%;
+    transform:translate(-50%,-50%);
+    font-family:var(--mono); font-size:11px;
+    color:var(--accent); text-align:center;
+  }
+
+  /* PANELS ROW */
+  .panels-row { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+
+  /* DIAG PANEL */
+  .panel {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    padding:20px;
+  }
+  .panel-header {
+    font-family:var(--display); font-size:12px; font-weight:700;
+    letter-spacing:3px; color:var(--accent); text-transform:uppercase;
+    padding-bottom:14px; margin-bottom:16px;
+    border-bottom:1px solid var(--border);
+    display:flex; align-items:center; justify-content:space-between;
+  }
+
+  /* DIAG ITEMS */
+  .diag-item {
+    display:flex; align-items:flex-start; gap:12px;
+    padding:12px; margin-bottom:10px;
+    border-left:3px solid;
+    background: rgba(0,0,0,0.2);
+  }
+  .diag-item.ok { border-color: var(--accent2); }
+  .diag-item.warn { border-color: var(--warn); }
+  .diag-item.danger { border-color: var(--danger); }
+  .diag-icon { font-size:18px; flex-shrink:0; margin-top:1px; }
+  .diag-title { font-family:var(--display); font-weight:700; font-size:14px; letter-spacing:1px; }
+  .diag-desc { font-size:12px; color:var(--text-dim); margin-top:3px; line-height:1.5; }
+
+  /* CALC TABLE */
+  .calc-table { width:100%; border-collapse:collapse; font-family:var(--mono); font-size:12px; }
+  .calc-table tr { border-bottom:1px solid var(--border); }
+  .calc-table tr:last-child { border-bottom:none; }
+  .calc-table td { padding:10px 6px; }
+  .calc-table td:first-child { color:var(--text-dim); letter-spacing:1px; }
+  .calc-table td:last-child { text-align:right; color:var(--text-bright); font-size:14px; }
+  .calc-table tr.highlight td:last-child { color:var(--accent); }
+
+  /* BAR */
+  .bar-wrap { margin:4px 0 12px; }
+  .bar-label {
+    display:flex; justify-content:space-between;
+    font-family:var(--mono); font-size:10px;
+    color:var(--text-dim); margin-bottom:5px;
+  }
+  .bar-track {
+    height:6px; background:rgba(255,255,255,0.05);
+    position:relative; overflow:hidden;
+  }
+  .bar-fill {
+    height:100%; transition: width 0.8s cubic-bezier(0.4,0,0.2,1);
+    position:relative;
+  }
+  .bar-fill::after {
+    content:''; position:absolute; right:0; top:0; bottom:0;
+    width:3px; background:rgba(255,255,255,0.6);
+    box-shadow: 0 0 6px rgba(255,255,255,0.8);
+  }
+
+  /* VERDICT */
+  .verdict-box {
+    padding:20px; text-align:center;
+    border: 1px solid;
+    position:relative; overflow:hidden;
+  }
+  .verdict-box.ok { border-color:var(--accent2); background:rgba(10,240,160,0.04); }
+  .verdict-box.fail { border-color:var(--danger); background:rgba(255,61,90,0.04); }
+  .verdict-icon { font-size:36px; margin-bottom:8px; }
+  .verdict-text {
+    font-family:var(--display); font-size:22px; font-weight:900;
+    letter-spacing:3px; text-transform:uppercase;
+  }
+  .verdict-sub { font-size:12px; color:var(--text-dim); margin-top:6px; }
+
+  /* SCHEME */
+  .scheme {
+    background:var(--panel); border:1px solid var(--border); padding:20px;
+    font-family:var(--mono); font-size:11px; letter-spacing:1px;
+  }
+  .scheme-line {
+    display:flex; align-items:center; gap:4px; flex-wrap:wrap;
+    color:var(--text-dim); margin:6px 0;
+  }
+  .scheme-node {
+    border:1px solid var(--accent); padding:4px 10px;
+    color:var(--accent); font-size:10px; letter-spacing:2px;
+    box-shadow: 0 0 8px rgba(0,200,255,0.15);
+    background:rgba(0,200,255,0.04);
+    white-space:nowrap;
+  }
+  .scheme-wire { color:var(--text-dim); font-size:14px; }
+
+  /* ANALYZE BUTTON */
+  .btn-analyze {
+    width:100%;
+    background: linear-gradient(135deg, rgba(0,200,255,0.15), rgba(0,200,255,0.05));
+    border: 1px solid var(--accent);
+    color: var(--accent);
+    font-family: var(--display); font-size:14px; font-weight:700;
+    letter-spacing:4px; text-transform:uppercase;
+    padding:14px;
+    cursor:pointer;
+    transition: all 0.2s;
+    position:relative; overflow:hidden;
+    margin-top:8px;
+  }
+  .btn-analyze::before {
+    content:''; position:absolute; top:0; left:-100%; width:100%; height:100%;
+    background: linear-gradient(90deg, transparent, rgba(0,200,255,0.1), transparent);
+    transition: left 0.4s;
+  }
+  .btn-analyze:hover::before { left:100%; }
+  .btn-analyze:hover {
+    background:rgba(0,200,255,0.12);
+    box-shadow: 0 0 24px rgba(0,200,255,0.25);
+  }
+  .btn-analyze:active { transform:scale(0.98); }
+
+  /* RESET BUTTON */
+  .btn-reset {
+    width:100%;
+    background:transparent; border:1px solid var(--border);
+    color:var(--text-dim); font-family:var(--display); font-size:12px;
+    letter-spacing:3px; text-transform:uppercase; padding:10px;
+    cursor:pointer; transition:all 0.2s; margin-top:6px;
+  }
+  .btn-reset:hover { border-color:var(--text-dim); color:var(--text); }
+
+  /* POPUP OVERLAY */
+  .overlay {
+    display:none; position:fixed; inset:0;
+    background: rgba(0,5,12,0.88);
+    z-index:1000;
+    align-items:center; justify-content:center;
+    backdrop-filter: blur(4px);
+  }
+  .overlay.active { display:flex; }
+
+  .popup {
+    background: var(--bg3);
+    border: 1px solid var(--accent);
+    width:680px; max-width:95vw; max-height:90vh;
+    overflow-y:auto;
+    box-shadow: 0 0 80px rgba(0,200,255,0.2), 0 0 200px rgba(0,200,255,0.06);
+    animation: popup-in 0.3s cubic-bezier(0.34,1.56,0.64,1);
+    position:relative;
+  }
+  @keyframes popup-in {
+    from { transform:scale(0.88) translateY(20px); opacity:0; }
+    to   { transform:scale(1) translateY(0); opacity:1; }
+  }
+
+  .popup-header {
+    padding:24px 28px 18px;
+    border-bottom:1px solid var(--border);
+    display:flex; align-items:center; justify-content:space-between;
+    background:rgba(0,200,255,0.03);
+  }
+  .popup-title {
+    font-family:var(--display); font-size:18px; font-weight:900;
+    letter-spacing:4px; color:var(--text-bright); text-transform:uppercase;
+  }
+  .popup-subtitle { font-family:var(--mono); font-size:10px; color:var(--accent); letter-spacing:2px; margin-top:3px; }
+  .popup-close {
+    background:none; border:1px solid var(--border); color:var(--text-dim);
+    width:32px; height:32px; cursor:pointer; font-size:16px;
+    display:flex; align-items:center; justify-content:center;
+    transition:all 0.2s;
+  }
+  .popup-close:hover { border-color:var(--danger); color:var(--danger); }
+
+  .popup-body { padding:24px 28px; display:flex; flex-direction:column; gap:18px; }
+
+  .popup-score-bar {
+    display:flex; align-items:center; gap:16px;
+  }
+  .score-num {
+    font-family:var(--display); font-size:52px; font-weight:900;
+    line-height:1; min-width:80px;
+  }
+  .score-ok { color:var(--accent2); text-shadow:0 0 20px rgba(10,240,160,0.4); }
+  .score-warn { color:var(--warn); text-shadow:0 0 20px rgba(255,184,0,0.4); }
+  .score-danger { color:var(--danger); text-shadow:0 0 20px rgba(255,61,90,0.4); }
+  .score-detail { flex:1; }
+  .score-label { font-family:var(--display); font-size:13px; font-weight:700; letter-spacing:2px; color:var(--text-dim); text-transform:uppercase; }
+  .score-verdict { font-family:var(--display); font-size:20px; font-weight:900; letter-spacing:3px; text-transform:uppercase; margin-top:3px; }
+
+  .popup-section { border-top:1px solid var(--border); padding-top:16px; }
+  .popup-section-title {
+    font-family:var(--mono); font-size:9px; letter-spacing:3px;
+    color:var(--accent); text-transform:uppercase; margin-bottom:12px;
+  }
+
+  .finding-item {
+    display:flex; gap:12px; padding:10px 0;
+    border-bottom:1px solid rgba(255,255,255,0.04);
+  }
+  .finding-item:last-child { border-bottom:none; }
+  .finding-sev {
+    width:60px; flex-shrink:0;
+    font-family:var(--mono); font-size:8px; letter-spacing:1px;
+    text-transform:uppercase; padding:3px 5px; text-align:center;
+    height:fit-content; border:1px solid;
+  }
+  .sev-ok { color:var(--accent2); border-color:var(--accent2); }
+  .sev-warn { color:var(--warn); border-color:var(--warn); }
+  .sev-danger { color:var(--danger); border-color:var(--danger); }
+  .finding-content { flex:1; }
+  .finding-title { font-family:var(--display); font-size:13px; font-weight:700; letter-spacing:1px; color:var(--text-bright); }
+  .finding-desc { font-size:12px; color:var(--text-dim); margin-top:3px; line-height:1.6; }
+  .finding-rec { font-family:var(--mono); font-size:10px; color:var(--accent); margin-top:5px; letter-spacing:1px; }
+
+  .rec-list { display:flex; flex-direction:column; gap:6px; }
+  .rec-item {
+    display:flex; gap:10px; align-items:flex-start;
+    font-size:12px; color:var(--text-dim); line-height:1.5;
+    padding:8px 10px; background:rgba(0,0,0,0.2);
+  }
+  .rec-num {
+    font-family:var(--mono); font-size:10px; color:var(--accent);
+    background:rgba(0,200,255,0.1); padding:1px 6px;
+    flex-shrink:0; margin-top:1px;
+  }
+
+  .popup-footer {
+    padding:16px 28px;
+    border-top:1px solid var(--border);
+    display:flex; justify-content:flex-end; gap:10px;
+    background:rgba(0,0,0,0.2);
+  }
+  .btn-export {
+    background:transparent; border:1px solid var(--text-dim);
+    color:var(--text-dim); font-family:var(--display); font-size:11px;
+    letter-spacing:2px; text-transform:uppercase; padding:9px 20px;
+    cursor:pointer; transition:all 0.2s;
+  }
+  .btn-export:hover { border-color:var(--accent); color:var(--accent); }
+  .btn-close-main {
+    background:linear-gradient(135deg,rgba(0,200,255,0.2),rgba(0,200,255,0.08));
+    border:1px solid var(--accent); color:var(--accent);
+    font-family:var(--display); font-size:11px; letter-spacing:2px;
+    text-transform:uppercase; padding:9px 28px; cursor:pointer; transition:all 0.2s;
+  }
+  .btn-close-main:hover { background:rgba(0,200,255,0.15); box-shadow:0 0 16px rgba(0,200,255,0.2); }
+
+  /* RESPONSIVE */
+  @media(max-width:1200px) {
+    .kpi-row { grid-template-columns: repeat(2,1fr); }
+    .panels-row { grid-template-columns:1fr; }
+  }
+  @media(max-width:900px) {
+    .main { flex-direction:column; }
+    .sidebar { width:100%; flex-direction:row; flex-wrap:wrap; }
+  }
+
+  /* SCANLINE EFFECT */
+  body::after {
+    content:''; position:fixed; inset:0; pointer-events:none; z-index:9999;
+    background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,0,0,0.02) 2px, rgba(0,0,0,0.02) 4px);
+  }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="header">
+  <div class="header-left">
+    <div class="logo-box">🎛️</div>
+    <div>
+      <div class="header-title">PAGA Dashboard Pro</div>
+      <div class="header-sub">SISTEMA DE DIAGNÓSTICO TÉCNICO v2.4.1</div>
+    </div>
+  </div>
+  <div class="header-status">
+    <div style="display:flex;flex-direction:column;align-items:flex-end;gap:2px;">
+      <span style="font-family:var(--display);font-size:13px;font-weight:700;letter-spacing:2px;color:var(--text-bright);">Francisco Gledston</span>
+      <span style="font-family:var(--mono);font-size:9px;color:var(--text-dim);letter-spacing:1px;">TÉCNICO RESPONSÁVEL</span>
+    </div>
+    <div style="width:1px;height:32px;background:var(--border);margin:0 4px;"></div>
+    <div class="status-badge"><div class="dot"></div>SISTEMA ONLINE</div>
+    <div class="clock" id="clock">--:--:--</div>
+  </div>
+</header>
+
+<div class="main">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+
+    <div>
+      <div class="section-title">Tipo de Sistema</div>
+      <div class="radio-group" id="radio-group">
+        <label class="radio-option active" id="opt-alta">
+          <input type="radio" name="tipo" value="alta" checked>
+          <div class="radio-mark"></div>
+          🔊 Alta Impedância (100V)
+        </label>
+        <label class="radio-option" id="opt-baixa">
+          <input type="radio" name="tipo" value="baixa">
+          <div class="radio-mark"></div>
+          🔉 Baixa Impedância (8Ω)
+        </label>
+      </div>
+    </div>
+
+    <div>
+      <div class="section-title">Amplificador</div>
+      <div class="fields-grid">
+        <div class="field">
+          <label>Capacidade do Amplificador</label>
+          <div class="field-unit">
+            <input type="number" id="pot_amp" value="1200" min="1" oninput="calculate()">
+            <div class="unit-tag">W</div>
+          </div>
+        </div>
+        <div class="field">
+          <label>Tensão de Linha</label>
+          <div class="field-unit">
+            <input type="number" id="tensao" value="100" min="1" oninput="calculate()">
+            <div class="unit-tag">V</div>
+          </div>
+        </div>
+        <div class="field">
+          <label>Fator de Segurança</label>
+          <div class="field-unit">
+            <input type="number" id="fator_seg" value="80" min="1" max="100" oninput="calculate()">
+            <div class="unit-tag">%</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <div class="section-title">Medições de Linha</div>
+      <div class="fields-grid">
+        <div class="field">
+          <label>Impedância da Linha</label>
+          <div class="field-unit">
+            <input type="number" id="z_medida" value="50" step="0.1" min="0.01" oninput="calculate()">
+            <div class="unit-tag">Ω</div>
+          </div>
+        </div>
+        <div class="field">
+          <label>Comprimento do Cabo</label>
+          <div class="field-unit">
+            <input type="number" id="comp_cabo" value="150" min="1" oninput="calculate()">
+            <div class="unit-tag">m</div>
+          </div>
+        </div>
+        <div class="field">
+          <label>Resistência por Metro</label>
+          <div class="field-unit">
+            <input type="number" id="resist_metro" value="0.035" step="0.001" min="0" oninput="calculate()">
+            <div class="unit-tag">Ω/m</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <div class="section-title">Isolação de Cabos</div>
+      <div class="fields-grid">
+        <div class="field">
+          <label>Isolação Cabo A (Positivo)</label>
+          <div class="field-unit">
+            <input type="number" id="iso_a" value="100" min="0" oninput="calculate()">
+            <div class="unit-tag">MΩ</div>
+          </div>
+        </div>
+        <div class="field">
+          <label>Isolação Cabo B (Negativo)</label>
+          <div class="field-unit">
+            <input type="number" id="iso_b" value="100" min="0" oninput="calculate()">
+            <div class="unit-tag">MΩ</div>
+          </div>
+        </div>
+        <div class="field">
+          <label>Isolação Cabo Terra (PE)</label>
+          <div class="field-unit">
+            <input type="number" id="iso_pe" value="500" min="0" oninput="calculate()">
+            <div class="unit-tag">MΩ</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <div class="section-title">Cornetas / Autofalantes</div>
+      <div class="fields-grid">
+        <div class="field">
+          <label>Qtd. Cornetas</label>
+          <div class="field-unit">
+            <input type="number" id="qtd_cornetas" value="8" min="1" oninput="calculate()">
+            <div class="unit-tag">un</div>
+          </div>
+        </div>
+        <div class="field">
+          <label>Potência por Corneta</label>
+          <div class="field-unit">
+            <input type="number" id="pot_corneta" value="20" min="1" oninput="calculate()">
+            <div class="unit-tag">W</div>
+          </div>
+        </div>
+        <div class="field">
+          <label>Sensibilidade Média</label>
+          <div class="field-unit">
+            <input type="number" id="sensibilidade" value="96" min="50" max="120" oninput="calculate()">
+            <div class="unit-tag">dB</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <button class="btn-analyze" onclick="openPopup()">⚡ GERAR DIAGNÓSTICO TÉCNICO</button>
+    <button class="btn-reset" onclick="resetFields()">↺ RESET PADRÃO</button>
+
+  </aside>
+
+  <!-- CONTENT -->
+  <main class="content">
+
+    <!-- KPI ROW -->
+    <div class="kpi-row">
+
+      <div class="kpi-card" id="card-consumo">
+        <div class="kpi-tag">CONSUMO REAL DA LINHA</div>
+        <div class="kpi-value" id="val-consumo">0<span class="unit">W</span></div>
+        <div class="kpi-label">Potência calculada pela impedância</div>
+        <div id="badge-consumo" class="kpi-badge badge-ok">● OK</div>
+      </div>
+
+      <div class="kpi-card" id="card-carga">
+        <div class="kpi-tag">CARGA DO AMPLIFICADOR</div>
+        <div class="kpi-value" id="val-carga">0<span class="unit">%</span></div>
+        <div class="kpi-label">Percentual de uso do bastidor</div>
+        <div class="bar-wrap" style="margin-top:10px;">
+          <div class="bar-track">
+            <div class="bar-fill" id="bar-carga" style="width:0%; background:var(--accent2);"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="kpi-card" id="card-queda">
+        <div class="kpi-tag">QUEDA DE TENSÃO NO CABO</div>
+        <div class="kpi-value" id="val-queda">0<span class="unit">V</span></div>
+        <div class="kpi-label">Perda resistiva no condutor</div>
+        <div id="badge-queda" class="kpi-badge badge-ok">● ACEITÁVEL</div>
+      </div>
+
+      <div class="kpi-card" id="card-spl">
+        <div class="kpi-tag">SPL ESTIMADO NA SAÍDA</div>
+        <div class="kpi-value" id="val-spl">0<span class="unit">dB</span></div>
+        <div class="kpi-label">Nível de pressão sonora médio</div>
+        <div id="badge-spl" class="kpi-badge badge-ok">● ADEQUADO</div>
+      </div>
+
+    </div>
+
+    <!-- PANELS -->
+    <div class="panels-row">
+
+      <!-- DIAGNÓSTICO -->
+      <div class="panel">
+        <div class="panel-header">
+          📝 Diagnóstico de Engenharia
+          <span style="font-family:var(--mono);font-size:9px;color:var(--text-dim);">TEMPO REAL</span>
+        </div>
+        <div id="diag-container"></div>
+      </div>
+
+      <!-- CÁLCULOS DETALHADOS -->
+      <div class="panel">
+        <div class="panel-header">
+          🔢 Cálculos Derivados
+        </div>
+        <table class="calc-table" id="calc-table">
+          <tr><td>Impedância teórica das cornetas</td><td id="calc-z-teorica">—</td></tr>
+          <tr><td>Potência total instalada</td><td id="calc-pot-total">—</td></tr>
+          <tr><td>Resistência total do cabo</td><td id="calc-resist-cabo">—</td></tr>
+          <tr><td>Corrente na linha</td><td id="calc-corrente">—</td></tr>
+          <tr><td>Perda de potência no cabo (%)</td><td id="calc-perda-pot">—</td></tr>
+          <tr class="highlight"><td>Margem disponível do amplificador</td><td id="calc-margem">—</td></tr>
+          <tr><td>Fator de carga (Zl/Zamp)</td><td id="calc-fator">—</td></tr>
+          <tr><td>Potência por corneta (real)</td><td id="calc-pot-corneta-real">—</td></tr>
+        </table>
+      </div>
+
+    </div>
+
+    <!-- ISOLAÇÕES -->
+    <div class="panels-row">
+      <div class="panel">
+        <div class="panel-header">🛡️ Status de Isolação</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;" id="iso-grid"></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header">⚖️ Veredito de Projeto</div>
+        <div id="verdict-box"></div>
+      </div>
+    </div>
+
+    <!-- ESQUEMA -->
+    <div class="scheme">
+      <div class="section-title" style="margin-bottom:14px;">Esquema Topológico da Rede</div>
+      <div class="scheme-line" id="scheme-line"></div>
+    </div>
+
+  </main>
+</div>
+
+<!-- POPUP OVERLAY -->
+<div class="overlay" id="overlay" onclick="closeOnBg(event)">
+  <div class="popup" id="popup">
+    <div class="popup-header">
+      <div>
+        <div class="popup-title">📋 Feedback Técnico</div>
+        <div class="popup-subtitle">RELATÓRIO DE ENGENHARIA — SISTEMA PAGA</div>
+      </div>
+      <button class="popup-close" onclick="closePopup()">✕</button>
+    </div>
+    <div class="popup-body" id="popup-body"></div>
+    <div class="popup-footer">
+      <button class="btn-export" onclick="exportReport()">⬇ EXPORTAR RELATÓRIO</button>
+      <button class="btn-close-main" onclick="closePopup()">FECHAR</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// CLOCK
+function updateClock() {
+  const now = new Date();
+  document.getElementById('clock').textContent =
+    now.toLocaleTimeString('pt-BR', {hour12:false});
+}
+setInterval(updateClock, 1000); updateClock();
+
+// RADIO
+document.querySelectorAll('.radio-option').forEach(opt => {
+  opt.addEventListener('click', () => {
+    document.querySelectorAll('.radio-option').forEach(o => o.classList.remove('active'));
+    opt.classList.add('active');
+    opt.querySelector('input').checked = true;
+    calculate();
+  });
+});
+
+function getVal(id) { return parseFloat(document.getElementById(id).value) || 0; }
+
+function calculate() {
+  const tensao     = getVal('tensao');
+  const pot_amp    = getVal('pot_amp');
+  const z_medida   = getVal('z_medida');
+  const comp_cabo  = getVal('comp_cabo');
+  const resist_m   = getVal('resist_metro');
+  const iso_a      = getVal('iso_a');
+  const iso_b      = getVal('iso_b');
+  const iso_pe     = getVal('iso_pe');
+  const qtd_corn   = getVal('qtd_cornetas');
+  const pot_corn   = getVal('pot_corneta');
+  const sensib     = getVal('sensibilidade');
+  const fator_seg  = getVal('fator_seg') / 100;
+
+  // Cálculos principais
+  const pot_consumida  = z_medida > 0 ? (tensao * tensao) / z_medida : 0;
+  const carga_pct      = pot_amp > 0 ? (pot_consumida / pot_amp) * 100 : 0;
+  const resist_cabo    = resist_m * comp_cabo * 2;
+  const corrente       = tensao > 0 ? pot_consumida / tensao : 0;
+  const queda_v        = corrente * resist_cabo;
+  const queda_pct      = tensao > 0 ? (queda_v / tensao) * 100 : 0;
+  const pot_total_inst = qtd_corn * pot_corn;
+  const z_teorica      = tensao > 0 && pot_total_inst > 0 ? (tensao * tensao) / pot_total_inst : 0;
+  const perda_pot_pct  = pot_consumida > 0 ? (corrente * corrente * resist_cabo / pot_consumida) * 100 : 0;
+  const margem_w       = pot_amp * fator_seg - pot_consumida;
+  const fator_carga    = z_medida > 0 && z_teorica > 0 ? z_medida / z_teorica : 0;
+  const pot_corn_real  = qtd_corn > 0 ? pot_consumida / qtd_corn : 0;
+  const spl            = sensib + 10 * Math.log10(Math.max(pot_consumida, 0.01));
+
+  // KPIs
+  setKPI('val-consumo', pot_consumida, 'W');
+  setKPI('val-carga', carga_pct, '%');
+  setKPI('val-queda', queda_v, 'V');
+  setKPI('val-spl', spl, 'dB');
+
+  // Badge consumo
+  const bCons = document.getElementById('badge-consumo');
+  if(pot_consumida > pot_amp) {
+    bCons.className='kpi-badge badge-danger'; bCons.textContent='● EXCEDE CAPACIDADE';
+    document.getElementById('card-consumo').className='kpi-card danger-card';
+  } else if(pot_consumida > pot_amp*fator_seg) {
+    bCons.className='kpi-badge badge-warn'; bCons.textContent='● ATENÇÃO: ACIMA DO LIMITE';
+    document.getElementById('card-consumo').className='kpi-card warn-card';
+  } else {
+    bCons.className='kpi-badge badge-ok'; bCons.textContent='● DENTRO DO PROJETO';
+    document.getElementById('card-consumo').className='kpi-card ok-card';
+  }
+
+  // Barra carga
+  const bar = document.getElementById('bar-carga');
+  const pct = Math.min(carga_pct,100);
+  bar.style.width = pct + '%';
+  bar.style.background = pct > 90 ? 'var(--danger)' : pct > 80 ? 'var(--warn)' : 'var(--accent2)';
+
+  // Badge queda
+  const bQueda = document.getElementById('badge-queda');
+  if(queda_pct > 5) {
+    bQueda.className='kpi-badge badge-danger'; bQueda.textContent='● QUEDA EXCESSIVA';
+    document.getElementById('card-queda').className='kpi-card danger-card';
+  } else if(queda_pct > 3) {
+    bQueda.className='kpi-badge badge-warn'; bQueda.textContent='● MARGINAL';
+    document.getElementById('card-queda').className='kpi-card warn-card';
+  } else {
+    bQueda.className='kpi-badge badge-ok'; bQueda.textContent='● ACEITÁVEL';
+    document.getElementById('card-queda').className='kpi-card ok-card';
+  }
+
+  // Badge SPL
+  const bSpl = document.getElementById('badge-spl');
+  if(spl >= 90) {
+    bSpl.className='kpi-badge badge-ok'; bSpl.textContent='● ADEQUADO PARA PAGA';
+    document.getElementById('card-spl').className='kpi-card ok-card';
+  } else if(spl >= 80) {
+    bSpl.className='kpi-badge badge-warn'; bSpl.textContent='● LIMÍTROFE';
+    document.getElementById('card-spl').className='kpi-card warn-card';
+  } else {
+    bSpl.className='kpi-badge badge-danger'; bSpl.textContent='● INSUFICIENTE';
+    document.getElementById('card-spl').className='kpi-card danger-card';
+  }
+
+  // Calc table
+  document.getElementById('calc-z-teorica').textContent       = fmt(z_teorica,'Ω');
+  document.getElementById('calc-pot-total').textContent       = fmt(pot_total_inst,'W');
+  document.getElementById('calc-resist-cabo').textContent     = fmt(resist_cabo,'Ω');
+  document.getElementById('calc-corrente').textContent        = fmt(corrente,'A');
+  document.getElementById('calc-perda-pot').textContent       = fmt(perda_pot_pct,'%');
+  document.getElementById('calc-margem').textContent          = fmt(margem_w,'W');
+  document.getElementById('calc-fator').textContent           = fmt(fator_carga,'');
+  document.getElementById('calc-pot-corneta-real').textContent= fmt(pot_corn_real,'W');
+
+  // Isolações
+  renderIso(iso_a, iso_b, iso_pe);
+
+  // Diagnóstico
+  renderDiag(z_medida, pot_consumida, pot_amp, fator_seg, queda_pct, iso_a, iso_b, iso_pe, carga_pct);
+
+  // Veredito
+  renderVerdict(pot_consumida, pot_amp, fator_seg, queda_pct, iso_a, iso_b);
+
+  // Esquema
+  renderScheme(qtd_corn);
+}
+
+function fmt(val, unit) {
+  if(isNaN(val)||!isFinite(val)) return '—';
+  return val.toFixed(2) + ' ' + unit;
+}
+
+function setKPI(id, val, unit) {
+  const el = document.getElementById(id);
+  if(!el) return;
+  if(!isFinite(val)||isNaN(val)) { el.innerHTML = '—<span class="unit">'+unit+'</span>'; return; }
+  el.innerHTML = val.toFixed(1) + '<span class="unit">'+unit+'</span>';
+}
+
+function renderIso(a, b, pe) {
+  const grid = document.getElementById('iso-grid');
+  grid.innerHTML = '';
+  [['Cabo A (+)',a],['Cabo B (−)',b],['Terra (PE)',pe]].forEach(([label,val])=>{
+    const ok = val >= 2;
+    const cls = val >= 10 ? 'ok' : val >= 2 ? 'warn' : 'danger';
+    grid.innerHTML += `
+      <div>
+        <div style="font-family:var(--mono);font-size:9px;letter-spacing:2px;color:var(--text-dim);margin-bottom:8px;">${label}</div>
+        <div style="font-family:var(--display);font-size:32px;font-weight:900;color:var(--${cls=='ok'?'accent2':cls=='warn'?'warn':'danger'});">${val}<span style="font-size:14px;font-weight:300;color:var(--text-dim)"> MΩ</span></div>
+        <div class="kpi-badge badge-${cls=='ok'?'ok':cls=='warn'?'warn':'danger'}" style="margin-top:8px;">● ${val>=10?'EXCELENTE':val>=2?'ATENÇÃO':'FALHA'}</div>
+      </div>`;
+  });
+}
+
+function renderDiag(z_m, pot_c, pot_a, fator, queda_pct, iso_a, iso_b, iso_pe, carga) {
+  const c = document.getElementById('diag-container');
+  c.innerHTML = '';
+  const items = [];
+
+  if(z_m < 5 && z_m > 0) items.push({cls:'danger',icon:'💥',title:'CURTO-CIRCUITO DETECTADO',desc:'Impedância criticamente baixa. Provável falha física na linha ou driver de corneta queimado.',rec:'Isole os circuitos por zona e execute medição individual.'});
+
+  if(pot_c > pot_a) items.push({cls:'danger',icon:'⚡',title:'SOBRECARGA NO AMPLIFICADOR',desc:`Consumo de ${pot_c.toFixed(0)}W excede a capacidade de ${pot_a.toFixed(0)}W. Risco iminente de shutdown ou dano.`,rec:'Remova cornetas até a carga cair abaixo do limite seguro.'});
+  else if(pot_c > pot_a*fator) items.push({cls:'warn',icon:'⚠️',title:'CARGA ACIMA DO LIMITE DE SEGURANÇA',desc:`Operando a ${carga.toFixed(1)}% da capacidade. Margem de segurança insuficiente para picos transientes.`,rec:'Recomenda-se reduzir a carga ou aumentar a potência do bastidor.'});
+
+  if(queda_pct > 5) items.push({cls:'danger',icon:'📉',title:'QUEDA DE TENSÃO EXCESSIVA',desc:`Queda de ${queda_pct.toFixed(1)}% detectada no cabo. Cornetas finais receberão potência insuficiente.`,rec:'Aumente a bitola do cabo ou divida a linha em zonas menores.'});
+  else if(queda_pct > 3) items.push({cls:'warn',icon:'📊',title:'QUEDA DE TENSÃO MARGINAL',desc:`Queda de ${queda_pct.toFixed(1)}%. Aceitável mas monitorar se houver expansão da rede.`,rec:'Considere cabo de bitola maior em futura manutenção.'});
+
+  if(iso_a < 2) items.push({cls:'danger',icon:'🔴',title:'FALHA DE ISOLAÇÃO — CABO A',desc:`Isolação de ${iso_a} MΩ abaixo do mínimo de 2 MΩ. Risco de choque e interferência.`,rec:'Substituição imediata do cabo A. Verificar conectores e trajetória.'});
+  if(iso_b < 2) items.push({cls:'danger',icon:'🔴',title:'FALHA DE ISOLAÇÃO — CABO B',desc:`Isolação de ${iso_b} MΩ abaixo do mínimo de 2 MΩ.`,rec:'Substituição imediata do cabo B.'});
+  if(iso_pe < 10) items.push({cls:'warn',icon:'🟡',title:'ISOLAÇÃO DE TERRA BAIXA',desc:`Terra com apenas ${iso_pe} MΩ. Pode indicar umidade no conduto.`,rec:'Verificar condutos e caixas de passagem por infiltração.'});
+
+  if(items.length === 0) items.push({cls:'ok',icon:'✅',title:'SISTEMA DENTRO DO PROJETO',desc:'Todos os parâmetros medidos estão dentro das faixas de operação segura e eficiente.',rec:'Próxima revisão: 6 meses ou conforme plano de manutenção.'});
+
+  items.forEach(i => {
+    c.innerHTML += `<div class="diag-item ${i.cls}">
+      <div class="diag-icon">${i.icon}</div>
+      <div><div class="diag-title">${i.title}</div>
+      <div class="diag-desc">${i.desc}</div>
+      <div style="font-family:var(--mono);font-size:10px;color:var(--accent);margin-top:5px;">→ ${i.rec}</div></div>
+    </div>`;
+  });
+}
+
+function renderVerdict(pot_c, pot_a, fator, queda_pct, iso_a, iso_b) {
+  const el = document.getElementById('verdict-box');
+  const viavel = pot_c <= pot_a*fator && queda_pct <= 5 && iso_a >= 2 && iso_b >= 2;
+  if(viavel) {
+    el.innerHTML = `<div class="verdict-box ok">
+      <div class="verdict-icon">✅</div>
+      <div class="verdict-text" style="color:var(--accent2);">PROJETO VIÁVEL</div>
+      <div class="verdict-sub">Alteração aprovada. Sistema dentro das curvas de projeto.<br>Todos os critérios de segurança atendidos.</div>
+    </div>`;
+  } else {
+    el.innerHTML = `<div class="verdict-box fail">
+      <div class="verdict-icon">❌</div>
+      <div class="verdict-text" style="color:var(--danger);">PROJETO INVIÁVEL</div>
+      <div class="verdict-sub">Revisão obrigatória antes de qualquer alteração.<br>Corrija as pendências indicadas no diagnóstico.</div>
+    </div>`;
+  }
+}
+
+function renderScheme(qtd) {
+  const line = document.getElementById('scheme-line');
+  let html = `<div class="scheme-node">BASTIDOR</div><span class="scheme-wire">━━━</span><div class="scheme-node">LINHA 100V</div>`;
+  const n = Math.min(qtd, 6);
+  for(let i=1;i<=n;i++){
+    html += `<span class="scheme-wire">━━━</span><div class="scheme-node">CORNETA ${i}</div>`;
+  }
+  if(qtd > 6) html += `<span class="scheme-wire">━━━</span><div class="scheme-node" style="border-color:var(--text-dim);color:var(--text-dim);">+ ${qtd-6} MAIS</div>`;
+  line.innerHTML = html;
+}
+
+// POPUP
+function openPopup() {
+  calculate();
+  buildPopup();
+  document.getElementById('overlay').classList.add('active');
+}
+function closePopup() { document.getElementById('overlay').classList.remove('active'); }
+function closeOnBg(e) { if(e.target===document.getElementById('overlay')) closePopup(); }
+
+function buildPopup() {
+  const tensao    = getVal('tensao');
+  const pot_amp   = getVal('pot_amp');
+  const z_medida  = getVal('z_medida');
+  const comp_cabo = getVal('comp_cabo');
+  const resist_m  = getVal('resist_metro');
+  const iso_a     = getVal('iso_a');
+  const iso_b     = getVal('iso_b');
+  const iso_pe    = getVal('iso_pe');
+  const qtd_corn  = getVal('qtd_cornetas');
+  const pot_corn  = getVal('pot_corneta');
+  const sensib    = getVal('sensibilidade');
+  const fator_seg = getVal('fator_seg') / 100;
+
+  const pot_consumida = z_medida > 0 ? (tensao*tensao)/z_medida : 0;
+  const carga_pct     = pot_amp > 0 ? (pot_consumida/pot_amp)*100 : 0;
+  const resist_cabo   = resist_m * comp_cabo * 2;
+  const corrente      = tensao > 0 ? pot_consumida/tensao : 0;
+  const queda_v       = corrente * resist_cabo;
+  const queda_pct     = tensao > 0 ? (queda_v/tensao)*100 : 0;
+  const spl           = sensib + 10*Math.log10(Math.max(pot_consumida,0.01));
+
+  // Score
+  let score = 100;
+  const findings = [];
+
+  if(z_medida < 5){ score -= 40; findings.push({sev:'CRÍTICO',scls:'danger',title:'Curto-Circuito Detectado',desc:`Impedância de ${z_medida} Ω indica falha grave na linha. Pode causar dano permanente ao amplificador.`,rec:'Isole imediatamente. Substitua o trecho danificado antes de qualquer teste.'}); }
+  if(pot_consumida > pot_amp){ score -= 35; findings.push({sev:'CRÍTICO',scls:'danger',title:'Sobrecarga de Amplificador',desc:`${pot_consumida.toFixed(0)}W consumidos vs ${pot_amp}W disponíveis. Risco de dano imediato.`,rec:'Reduzir carga ou substituir amplificador por unidade de maior potência.'}); }
+  else if(pot_consumida > pot_amp*fator_seg){ score -= 15; findings.push({sev:'ALERTA',scls:'warn',title:'Margem de Segurança Insuficiente',desc:`Carga em ${carga_pct.toFixed(1)}%. Operação em zona de risco para transientes.`,rec:`Reduzir carga para abaixo de ${(pot_amp*fator_seg).toFixed(0)}W.`}); }
+  if(queda_pct > 5){ score -= 20; findings.push({sev:'ALTO',scls:'danger',title:'Queda de Tensão no Cabo',desc:`${queda_pct.toFixed(1)}% de queda. Cornetas terminais com pressão insuficiente.`,rec:'Aumentar bitola para ≥ 2,5 mm² ou dividir linha em sub-zonas.'}); }
+  else if(queda_pct > 3){ score -= 8; findings.push({sev:'MÉDIO',scls:'warn',title:'Queda de Tensão Marginal',desc:`${queda_pct.toFixed(1)}% próximo ao limite.`,rec:'Monitorar. Planejar aumento de bitola na próxima manutenção.'}); }
+  if(iso_a < 2){ score -= 25; findings.push({sev:'CRÍTICO',scls:'danger',title:'Isolação Cabo A Reprovada',desc:`${iso_a} MΩ — abaixo do mínimo normativo de 2 MΩ.`,rec:'Substituição imediata. Notificar segurança elétrica.'}); }
+  if(iso_b < 2){ score -= 25; findings.push({sev:'CRÍTICO',scls:'danger',title:'Isolação Cabo B Reprovada',desc:`${iso_b} MΩ — abaixo do mínimo normativo de 2 MΩ.`,rec:'Substituição imediata do cabo B.'}); }
+  if(iso_pe < 10){ score -= 8; findings.push({sev:'MÉDIO',scls:'warn',title:'Aterramento com Isolação Baixa',desc:`Terra em ${iso_pe} MΩ. Provável umidade no percurso.`,rec:'Inspecionar condutos e caixas de passagem.'}); }
+  if(spl < 80){ score -= 10; findings.push({sev:'MÉDIO',scls:'warn',title:'SPL Insuficiente para PAGA',desc:`${spl.toFixed(1)} dB estimado. Abaixo dos 80 dB mínimos para inteligibilidade.`,rec:'Aumentar potência, quantidade ou sensibilidade das cornetas.'}); }
+
+  if(findings.length === 0) findings.push({sev:'OK',scls:'ok',title:'Sistema em Conformidade Total',desc:'Todos os parâmetros avaliados estão dentro das faixas normativas e de projeto.',rec:'Manter plano de manutenção preventiva semestral.'});
+
+  score = Math.max(0, Math.min(100, score));
+  const scoreCls = score >= 80 ? 'score-ok' : score >= 50 ? 'score-warn' : 'score-danger';
+  const scoreLabel = score >= 80 ? 'APROVADO' : score >= 50 ? 'ATENÇÃO REQUERIDA' : 'REPROVADO';
+
+  const recItems = [
+    'Realize medições com intervalos de no máximo 6 meses ou após qualquer intervenção na linha.',
+    'Mantenha um histórico tabulado de impedâncias e isolações para análise de tendências.',
+    'Utilize cabo de cobre nu recozido com isolação ≥ 1 kV para linhas de 100V.',
+    'Documente todas as alterações no Diagrama Unifilar do sistema PAGA.',
+    'Verifique aterramento conforme ABNT NBR 5410 e NR-10.',
+  ];
+
+  const now = new Date().toLocaleString('pt-BR');
+
+  document.getElementById('popup-body').innerHTML = `
+    <div>
+      <div class="popup-score-bar">
+        <div class="score-num ${scoreCls}">${score}</div>
+        <div class="score-detail">
+          <div class="score-label">Score de Integridade do Sistema</div>
+          <div class="score-verdict" style="color:var(--${score>=80?'accent2':score>=50?'warn':'danger'})">${scoreLabel}</div>
+          <div style="margin-top:10px;">
+            <div class="bar-track" style="height:8px;">
+              <div class="bar-fill" style="width:${score}%;background:var(--${score>=80?'accent2':score>=50?'warn':'danger'});"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div style="font-family:var(--mono);font-size:9px;color:var(--text-dim);margin-top:8px;letter-spacing:1px;">
+        GERADO EM: ${now} | AMP: ${pot_amp}W | LINHA: ${tensao}V | Z: ${z_medida}Ω
+      </div>
+    </div>
+
+    <div class="popup-section">
+      <div class="popup-section-title">📌 Achados Técnicos (${findings.length})</div>
+      ${findings.map(f=>`
+        <div class="finding-item">
+          <div class="finding-sev sev-${f.scls}">${f.sev}</div>
+          <div class="finding-content">
+            <div class="finding-title">${f.title}</div>
+            <div class="finding-desc">${f.desc}</div>
+            <div class="finding-rec">→ ${f.rec}</div>
+          </div>
+        </div>`).join('')}
+    </div>
+
+    <div class="popup-section">
+      <div class="popup-section-title">📐 Resumo de Parâmetros</div>
+      <table class="calc-table">
+        <tr><td>Potência consumida</td><td>${pot_consumida.toFixed(1)} W</td></tr>
+        <tr><td>Carga do amplificador</td><td>${carga_pct.toFixed(1)} %</td></tr>
+        <tr><td>Queda de tensão</td><td>${queda_v.toFixed(2)} V (${queda_pct.toFixed(1)}%)</td></tr>
+        <tr><td>Corrente de linha</td><td>${corrente.toFixed(3)} A</td></tr>
+        <tr><td>SPL estimado</td><td>${spl.toFixed(1)} dB</td></tr>
+        <tr><td>Score de integridade</td><td style="color:var(--${score>=80?'accent2':score>=50?'warn':'danger'})">${score}/100</td></tr>
+      </table>
+    </div>
+
+    <div class="popup-section">
+      <div class="popup-section-title">✅ Recomendações de Engenharia</div>
+      <div class="rec-list">
+        ${recItems.map((r,i)=>`<div class="rec-item"><span class="rec-num">${String(i+1).padStart(2,'0')}</span><span>${r}</span></div>`).join('')}
+      </div>
+    </div>
+  `;
+}
+
+function resetFields() {
+  document.getElementById('pot_amp').value   = 1200;
+  document.getElementById('tensao').value    = 100;
+  document.getElementById('fator_seg').value = 80;
+  document.getElementById('z_medida').value  = 50;
+  document.getElementById('comp_cabo').value = 150;
+  document.getElementById('resist_metro').value = 0.035;
+  document.getElementById('iso_a').value     = 100;
+  document.getElementById('iso_b').value     = 100;
+  document.getElementById('iso_pe').value    = 500;
+  document.getElementById('qtd_cornetas').value = 8;
+  document.getElementById('pot_corneta').value  = 20;
+  document.getElementById('sensibilidade').value = 96;
+  calculate();
+}
+
+function exportReport() {
+  const now = new Date().toLocaleString('pt-BR');
+  const lines = [
+    'RELATÓRIO TÉCNICO — SISTEMA PAGA',
+    '================================',
+    `Data/Hora: ${now}`,
+    '',
+    `Amplificador: ${getVal('pot_amp')} W | Tensão: ${getVal('tensao')} V`,
+    `Impedância medida: ${getVal('z_medida')} Ω`,
+    `Comprimento de cabo: ${getVal('comp_cabo')} m`,
+    `Isolação Cabo A: ${getVal('iso_a')} MΩ`,
+    `Isolação Cabo B: ${getVal('iso_b')} MΩ`,
+    `Isolação Terra: ${getVal('iso_pe')} MΩ`,
+    `Cornetas: ${getVal('qtd_cornetas')} un × ${getVal('pot_corneta')} W`,
+    '',
+    'Consultar Dashboard para cálculos detalhados.',
+    '— Gerado por PAGA Dashboard Pro v2.4.1 —',
+  ];
+  const blob = new Blob([lines.join('\n')], {type:'text/plain'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'relatorio_paga_' + Date.now() + '.txt';
+  a.click();
+}
+
+// INIT
+calculate();
+</script>
+</body>
+</html>
